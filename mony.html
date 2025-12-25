@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมทบทุนการศึกษา - ศูนย์ศึกษาพระพุทธศาสนาวันอาทิตย์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- ตั้งค่าตัวแปรสี --- */
+        :root {
+            --primary-color: #262a45; /* สีน้ำเงินเข้มตามหัวเว็บ */
+            --bg-color: #e8ecf6;     /* สีพื้นหลังฟ้าอ่อน */
+            --white: #ffffff;
+            --text-color: #333;
+            --btn-color: #3b3e56;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* --- ส่วนหัว (Navbar) --- */
+        header {
+            background-color: var(--primary-color);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex; /* จัดกึ่งกลางโลโก้ */
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #ccc;
+        }
+
+        .site-title h1 { font-size: 18px; margin: 0; font-weight: 600; }
+        .site-title p { font-size: 12px; margin: 0; opacity: 0.8; }
+
+        .user-menu { display: flex; align-items: center; gap: 15px; }
+        .profile-icon {
+            width: 35px; height: 35px;
+            background-color: #ccc; border-radius: 50%;
+        }
+
+        /* --- เมนูนำทาง --- */
+        nav {
+            background-color: white;
+            padding: 15px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        nav ul {
+            list-style: none; margin: 0; padding: 0;
+            display: flex; gap: 30px;
+            font-weight: 600; color: var(--primary-color);
+            flex-wrap: wrap; /* ให้ตกบรรทัดได้ในจอมือถือ */
+        }
+        
+        nav ul li { cursor: pointer; }
+        nav ul li:hover { text-decoration: underline; }
+
+        /* --- เนื้อหาหลัก --- */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 50px;
+            padding: 20px;
+        }
+
+        /* ฝั่งซ้าย (QR Code) */
+        .left-panel { text-align: center; }
+
+        .qr-placeholder {
+            width: 250px; height: 250px;
+            border: 4px solid #333; /* ขอบหนาขึ้น */
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-code-img {
+            /* จำลองลาย QR Code */
+            width: 160px; height: 160px;
+            background-image: linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), 
+                              linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+            background-size: 20px 20px;
+            opacity: 0.9;
+        }
+
+        .bank-details { font-weight: 600; color: #000; font-size: 1.1em; }
+        .note { font-size: 14px; color: #666; margin-top: 10px; }
+
+        /* ฝั่งขวา (ฟอร์ม) */
+        .right-panel h2 { margin-top: 0; font-size: 28px; margin-bottom: 30px; }
+
+        .form-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group.full-width { grid-column: span 2; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
+
+        input[type="text"], input[type="email"], input[type="number"], input[type="file"] {
+            width: 100%; padding: 12px;
+            border: 1px solid transparent;
+            border-radius: 20px;
+            background-color: white;
+            box-sizing: border-box;
+            outline: none;
+            font-family: inherit;
+        }
+        input:focus { border: 1px solid var(--primary-color); }
+
+        .submit-btn {
+            background-color: var(--btn-color);
+            color: white;
+            border: none; padding: 12px 50px;
+            border-radius: 25px;
+            font-size: 16px; cursor: pointer;
+            margin-top: 20px; float: right;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover { background-color: var(--primary-color); }
+
+        /* --- Modal ใบเสร็จ --- */
+        .receipt-modal {
+            display: none; /* เริ่มต้นซ่อนไว้ */
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+
+        .receipt-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            width: 450px; /* ขนาดใบเสร็จ */
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .receipt-header {
+            border-bottom: 2px dashed #ccc;
+            padding-bottom: 20px; margin-bottom: 20px;
+        }
+        .receipt-header h3 { margin: 0 0 5px 0; }
+
+        .receipt-details { text-align: left; line-height: 1.6; }
+        .receipt-total {
+            font-size: 20px; font-weight: bold; color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        .preview-slip {
+            width: 100%; max-height: 250px;
+            object-fit: contain; /* ให้เห็นรูปครบ */
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+        }
+
+        .action-buttons {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 5px;
+        }
+        .print-btn { background-color: #007bff; color: white; }
+        .print-btn:hover { background-color: #0056b3; }
+        .close-btn { background-color: #6c757d; color: white; }
+        .close-btn:hover { background-color: #5a6268; }
+
+        /* --- การตั้งค่าสำหรับการสั่งพิมพ์ (Print / Save PDF) --- */
+        @media print {
+            /* ซ่อนทุกอย่างที่เป็นส่วนเว็บไซต์ปกติ */
+            body * { visibility: hidden; }
+            
+            /* แสดงเฉพาะส่วนใบเสร็จ */
+            #receiptModal, #receiptModal * { visibility: visible; }
+
+            /* ปรับตำแหน่งใบเสร็จให้อยู่มุมบนซ้ายของกระดาษ */
+            #receiptModal {
+                position: absolute; left: 0; top: 0;
+                width: 100%; height: auto;
+                background-color: white;
+                z-index: 9999;
+                display: block !important;
+            }
+
+            .receipt-content {
+                box-shadow: none;
+                border: 1px solid #000;
+                width: 100%; max-width: 100%;
+                margin: 0; padding: 20px;
+            }
+
+            /* ซ่อนปุ่มกดในใบเสร็จเวลาพิมพ์ */
+            .action-buttons, .note-text { display: none !important; }
+        }
+
+        /* Responsive มือถือ */
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+            header { flex-direction: column; text-align: center; gap: 10px; }
+            nav ul { justify-content: center; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <div class="logo-img">LOGO</div> 
+            <div class="site-title">
+                <h1>ศูนย์ศึกษาพระพุทธศาสนาวันอาทิตย์ วัดทางหลวง</h1>
+                <p>WATTANGLOUNG BUDDHIST LEARNING CENTRE</p>
+            </div>
+        </div>
+        <div class="user-menu">
+            <div class="profile-icon"></div>
+            <span>TH</span>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li>หน้าแรก</li>
+            <li>เกี่ยวกับเรา</li>
+            <li>กลุ่มบริหารงาน</li>
+            <li>บริการ</li>
+            <li>ข่าวสาร</li>
+            <li>ติดต่อเรา</li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="qr-placeholder">
+                <div class="qr-code-img"></div>
+            </div>
+            <div class="bank-details">
+                <p>ธนาคารกรุงไทย ชื่อบัญชี "ศพอ."</p>
+                <p>เลขที่บัญชี 123-456-7890</p>
+            </div>
+            <p class="note">( มีใบกำกับภาษีอิเล็กทรอนิกส์ )</p>
+        </div>
+
+        <div class="right-panel">
+            <h2>สมทบทุนการศึกษา</h2>
+            <form id="donationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>ชื่อ - สกุล</label>
+                        <input type="text" id="fullname" required placeholder="ระบุชื่อผู้บริจาค">
+                    </div>
+                    <div class="form-group">
+                        <label>เบอร์โทรติดต่อ</label>
+                        <input type="text" id="phone" required placeholder="08x-xxx-xxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>อีเมล</label>
+                        <input type="email" id="email" placeholder="example@mail.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>จำนวนเงิน (บาท)</label>
+                        <input type="number" id="amount" required placeholder="เช่น 500">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>แนบหลักฐานการโอนเงิน</label>
+                        <input type="file" id="slipFile" accept="image/*" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">เสร็จสิ้น</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="receiptModal" class="receipt-modal">
+        <div class="receipt-content">
+            <div class="receipt-header">
+                <h3>ใบเสร็จรับเงิน / ใบกำกับภาษี</h3>
+                <p style="font-size: 14px; margin: 5px 0;">ศูนย์ศึกษาพระพุทธศาสนาวันอาทิตย์ วัดทางหลวง</p>
+                <p style="font-size: 12px; color: gray;">TAX ID: 099-4000-xxxx-xx | Transaction ID: <span id="transId"></span></p>
+            </div>
+            
+            <div class="receipt-details">
+                <p><strong>วันที่:</strong> <span id="r-date"></span></p>
+                <p><strong>ผู้บริจาค:</strong> <span id="r-name"></span></p>
+                <p><strong>เบอร์โทร:</strong> <span id="r-phone"></span></p>
+                <p><strong>รายการ:</strong> บริจาคสมทบทุนการศึกษา</p>
+                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
+                <p class="receipt-total">จำนวนเงินสุทธิ: <span id="r-amount"></span> บาท</p>
+                
+                <p style="margin-top:15px; font-weight:bold;">หลักฐานการโอน:</p>
+                <img id="r-slip-preview" class="preview-slip" src="" alt="Slip Preview">
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn print-btn" onclick="window.print()">
+                    🖨️ พิมพ์ใบกำกับภาษี
+                </button>
+                <button class="btn close-btn" onclick="closeReceipt()">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+            
+            <br>
+            <small class="note-text" style="color:red; font-size:12px;">*เอกสารนี้เป็นเพียงแบบจำลองจากการแนบสลิป ไม่ใช่เอกสารจริงทางกฎหมาย</small>
+        </div>
+    </div>
+
+    <script>
+        // --- JavaScript Logic ---
+        const form = document.getElementById('donationForm');
+        const modal = document.getElementById('receiptModal');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // ป้องกันเว็บรีเฟรช
+
+            // 1. ดึงค่าจากฟอร์ม
+            const name = document.getElementById('fullname').value;
+            const phone = document.getElementById('phone').value;
+            const amount = document.getElementById('amount').value;
+            
+            // 2. จัดการไฟล์รูป
+            const fileInput = document.getElementById('slipFile');
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                // 3. ใส่ข้อมูลลงในใบเสร็จ
+                document.getElementById('r-name').innerText = name;
+                document.getElementById('r-phone').innerText = phone;
+                document.getElementById('r-amount').innerText = Number(amount).toLocaleString();
+                
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('th-TH', { 
+                    year: 'numeric', month: 'long', day: 'numeric', 
+                    hour: '2-digit', minute:'2-digit' 
+                });
+                document.getElementById('r-date').innerText = dateStr;
+                
+                document.getElementById('transId').innerText = 'TXN-' + Math.floor(Math.random() * 10000000);
+                document.getElementById('r-slip-preview').src = e.target.result; // แสดงรูปสลิป
+
+                // 4. เปิด Modal
+                modal.style.display = 'flex';
+            }
+
+            if (file) {
+                reader.readAsDataURL(file); // เริ่มอ่านไฟล์
+            }
+        });
+
+        function closeReceipt() {
+            modal.style.display = 'none';
+            // form.reset(); // ถ้าอยากให้ล้างฟอร์มหลังปิด ให้เอา comment ออก
+        }
+
+        // ปิด Modal เมื่อคลิกพื้นที่ว่างข้างนอก
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeReceipt();
+            }
+        }
+    </script>
+
+</body>
+</html>
